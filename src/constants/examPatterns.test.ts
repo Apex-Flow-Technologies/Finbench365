@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveExamSeries, IN_SCOPE_PATTERNS, NISM_EXAM_PATTERNS, findExamPattern } from './examPatterns';
+import { resolveExamSeries, IN_SCOPE_PATTERNS, NISM_EXAM_PATTERNS, SELECTABLE_PATTERNS, findExamPattern, hasOfficialFigures } from './examPatterns';
 
 /**
  * The bug these guard against: the exam runner printed a hardcoded "NISM V-A"
@@ -69,5 +69,48 @@ describe('editor dropdown source', () => {
     const all = NISM_EXAM_PATTERNS.map((p) => p.series);
     for (const s of ['X-B', 'XIX-A', 'XIX-B', 'XIX-C', 'XIX-D', 'XIX-E']) expect(all).toContain(s);
     for (const s of all) expect(resolveExamSeries({ nismSeries: s }, null)).toBe(s);
+  });
+});
+
+// The 28 series in MyExams365_NISM_Certification_Catalogue.docx (client, Dec 2026).
+const CATALOGUE = [
+  'I', 'II-A', 'II-B', 'III-A', 'III-C', 'IV', 'V-A', 'V-B', 'V-D', 'VI', 'VII', 'VIII', 'IX',
+  'X-A', 'X-B', 'XIII', 'XV', 'XVI', 'XIX-C', 'XIX-D', 'XIX-E', 'XXI-A', 'XXI-B', 'XXIII',
+  'XVII', 'XXV-A', 'XXV-B', 'XII',
+];
+
+describe('NISM catalogue coverage', () => {
+  it('offers every series in the client catalogue', () => {
+    const offered = SELECTABLE_PATTERNS.map((p) => p.series);
+    for (const s of CATALOGUE) expect(offered).toContain(s);
+  });
+
+  it('lists each series once and sorts every one in the dropdown order', () => {
+    const all = NISM_EXAM_PATTERNS.map((p) => p.series);
+    expect(new Set(all).size).toBe(all.length);
+    expect(SELECTABLE_PATTERNS).toHaveLength(all.length);
+    expect(SELECTABLE_PATTERNS[0].series).toBe('I');
+  });
+
+  it('never invents figures: a series with none has all four null', () => {
+    for (const s of ['II-A', 'VI', 'IX', 'XVII', 'XXV-B']) {
+      const p = findExamPattern(s)!;
+      expect(hasOfficialFigures(p)).toBe(false);
+      expect([p.durationMinutes, p.maxMarks, p.passPercent, p.negativeMarkPercent]).toEqual([null, null, null, null]);
+    }
+  });
+
+  it('keeps full figures on the series we already sell', () => {
+    for (const s of ['V-A', 'V-B', 'V-D', 'XV', 'XII', 'X-A', 'X-B']) {
+      expect(hasOfficialFigures(findExamPattern(s))).toBe(true);
+    }
+  });
+
+  it('only features series with figures on the homepage', () => {
+    expect(IN_SCOPE_PATTERNS.filter(hasOfficialFigures).slice(0, 3).map((p) => p.series)).toEqual(['V-A', 'V-B', 'V-D']);
+  });
+
+  it('every new series resolves as an exam series', () => {
+    for (const p of NISM_EXAM_PATTERNS) expect(resolveExamSeries({ nismSeries: p.series }, null)).toBe(p.series);
   });
 });

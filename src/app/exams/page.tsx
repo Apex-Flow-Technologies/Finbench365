@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { getCourses, getCourseTests } from '@/lib/firebase/db';
 import { useEntitlements } from '@/hooks/useEntitlements';
-import { findExamPattern } from '@/constants/examPatterns';
+import { findExamPattern, hasOfficialFigures } from '@/constants/examPatterns';
 import { useAuth } from '@/context/AuthContext';
 
 interface CoursePackage {
@@ -119,7 +119,9 @@ export default function ExamsPage() {
             // The official pattern, passed through whole so this card lays it
             // out exactly as the landing page does. Null when the course has no
             // series set — nothing is invented in that case.
-            pattern,
+            // Null when the series has no verified figures, so the card shows none
+            // rather than "null min" or an invented number.
+            pattern: hasOfficialFigures(pattern) ? pattern : null,
             ...color
           } as CoursePackage;
         });

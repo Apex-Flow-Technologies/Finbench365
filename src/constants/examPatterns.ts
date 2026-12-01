@@ -16,16 +16,22 @@ export interface NismExamPattern {
   name: string;
   /** Plain-language description of who the exam is for, shown on the storefront. */
   description: string;
-  durationMinutes: number;
+  /**
+   * The four figures below are null for a series we list but have no verified
+   * official pattern for. They are never guessed: the storefront prints them to
+   * candidates, and the test editor copies them onto tests. Use
+   * hasOfficialFigures() before reading them.
+   */
+  durationMinutes: number | null;
   /** 1 mark per question across every series currently in scope. */
-  maxMarks: number;
-  passPercent: number;
+  maxMarks: number | null;
+  passPercent: number | null;
   /**
    * Deducted per WRONG answer, as a percentage of that question's mark value.
    * 25 on a 1-mark question means -0.25. Unattempted questions are never
    * penalised. 0 means the series has no negative marking.
    */
-  negativeMarkPercent: number;
+  negativeMarkPercent: number | null;
   /** Whether we currently sell preparation for this exam. */
   inScope: boolean;
 }
@@ -47,6 +53,26 @@ export const NISM_EXAM_PATTERNS: NismExamPattern[] = [
   { series: 'XIX-C', name: 'AIF Managers', description: 'For managers of Alternative Investment Funds.',                                          durationMinutes: 180, maxMarks: 150, passPercent: 60, negativeMarkPercent: 25, inScope: false },
   { series: 'XIX-D', name: 'AIF (Category I & II) Managers', description: 'For managers of Category I & II Alternative Investment Funds.',                        durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: 25, inScope: false },
   { series: 'XIX-E', name: 'AIF (Category III) Managers', description: 'For managers of Category III Alternative Investment Funds.',                           durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: 25, inScope: false },
+  // ---- Listed in the MyExams365 NISM catalogue (Dec 2026) ----------------------
+  // The catalogue gives series and titles only — no durations, marks or pass
+  // marks — so those stay null rather than guessed. The catalogue itself says it
+  // does not confirm each exam is currently active; verify with NISM
+  // (nism.ac.in/certifications) before publishing mocks. Names are as the
+  // catalogue writes them.
+  { series: 'II-A', name: 'RTA — Corporate', description: 'Mock tests for NISM Series II-A: RTA — Corporate.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'II-B', name: 'RTA — Mutual Fund', description: 'Mock tests for NISM Series II-B: RTA — Mutual Fund.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'III-A', name: 'Securities Intermediaries Compliance (Non-Fund)', description: 'Mock tests for NISM Series III-A: Securities Intermediaries Compliance (Non-Fund).', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'III-C', name: 'Securities Intermediaries Compliance (Fund)', description: 'Mock tests for NISM Series III-C: Securities Intermediaries Compliance (Fund).', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'VI', name: 'Depository Operations', description: 'Mock tests for NISM Series VI: Depository Operations.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'VII', name: 'Securities Operations and Risk Management', description: 'Mock tests for NISM Series VII: Securities Operations and Risk Management.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'IX', name: 'Merchant Banking', description: 'Mock tests for NISM Series IX: Merchant Banking.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'XVI', name: 'Commodity Derivatives', description: 'Mock tests for NISM Series XVI: Commodity Derivatives.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'XVII', name: 'Retirement Adviser', description: 'Mock tests for NISM Series XVII: Retirement Adviser.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'XXI-A', name: 'PMS Distributors', description: 'Mock tests for NISM Series XXI-A: PMS Distributors.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'XXI-B', name: 'Portfolio Managers', description: 'Mock tests for NISM Series XXI-B: Portfolio Managers.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'XXIII', name: 'Social Impact Assessors', description: 'Mock tests for NISM Series XXIII: Social Impact Assessors.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'XXV-A', name: 'Persons Associated with Research Services (Sales and Other Non-Core Services)', description: 'Mock tests for NISM Series XXV-A: Persons Associated with Research Services (Sales and Other Non-Core Services).', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'XXV-B', name: 'Persons Associated with Investment Advice (Sales and Other Non-Core Services)', description: 'Mock tests for NISM Series XXV-B: Persons Associated with Investment Advice (Sales and Other Non-Core Services).', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
 ];
 
 export function findExamPattern(series: string | undefined | null): NismExamPattern | null {
@@ -88,3 +114,23 @@ export function resolveExamSeries(
  * this flag meant every new series needed a developer first.
  */
 export const IN_SCOPE_PATTERNS = NISM_EXAM_PATTERNS.filter((p) => p.inScope);
+
+/** True when this series has all four verified figures. */
+export function hasOfficialFigures(p: NismExamPattern | null | undefined): p is NismExamPattern & {
+  durationMinutes: number; maxMarks: number; passPercent: number; negativeMarkPercent: number;
+} {
+  return !!p
+    && p.durationMinutes !== null && p.maxMarks !== null
+    && p.passPercent !== null && p.negativeMarkPercent !== null;
+}
+
+/** Natural order for the editors' dropdowns — I, II-A … XXV-B — rather than table order. */
+const SERIES_ORDER = [
+  'I', 'II-A', 'II-B', 'III-A', 'III-C', 'IV', 'V-A', 'V-B', 'V-D', 'VI', 'VII', 'VIII', 'IX',
+  'X-A', 'X-B', 'XII', 'XIII', 'XV', 'XVI', 'XVII', 'XIX-A', 'XIX-B', 'XIX-C', 'XIX-D', 'XIX-E',
+  'XXI-A', 'XXI-B', 'XXIII', 'XXV-A', 'XXV-B',
+];
+export const SELECTABLE_PATTERNS: NismExamPattern[] = [...NISM_EXAM_PATTERNS].sort((a, b) => {
+  const ia = SERIES_ORDER.indexOf(a.series), ib = SERIES_ORDER.indexOf(b.series);
+  return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+});
