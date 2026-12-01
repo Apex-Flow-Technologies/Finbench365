@@ -90,10 +90,16 @@ function TestBuilderContent({ params }: { params: Promise<{ id: string }> }) {
       nismSeries: p.series,
       durationMinutes: p.durationMinutes,
       passPercent: p.passPercent,
-      negativeMarkPercent: p.negativeMarkPercent,
+      // Not stated for some series: leave whatever the test already has rather
+      // than overwrite it with a guess (or with zero).
+      ...(p.negativeMarkPercent === null ? {} : { negativeMarkPercent: p.negativeMarkPercent }),
       marksPerQuestion: 1, // 1 mark per question across every series in scope
     });
-    toast.success(`Applied the official ${p.series} pattern. Save to keep it.`);
+    toast.success(
+      p.negativeMarkPercent === null
+        ? `Applied the official ${p.series} duration and pass mark. Its negative marking isn't stated, so check that field.`
+        : `Applied the official ${p.series} pattern. Save to keep it.`,
+    );
   };
 
   const handleJsonImportSubmit = () => {

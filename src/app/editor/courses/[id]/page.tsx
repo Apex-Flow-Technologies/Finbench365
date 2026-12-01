@@ -420,16 +420,18 @@ export default function ExamBuilderPage({ params }: { params: Promise<{ id: stri
                   return (
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                       The series badge will show. No official duration, marks or pass mark is stored for
-                      NISM Series {p.series} yet, so the storefront card won&apos;t list them.
+                      NISM Series {p.series}, so the storefront card won&apos;t list them.
                     </p>
                   );
                 }
                 return p ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                     Storefront will show: {p.durationMinutes} minutes · {p.maxMarks} marks · pass {p.passPercent}%
-                    {p.negativeMarkPercent > 0
-                      ? ` · negative marking ${p.negativeMarkPercent}%`
-                      : ' · no negative marking'}
+                    {p.negativeMarkPercent === null
+                      ? ' · negative marking not stated for this series'
+                      : p.negativeMarkPercent > 0
+                        ? ` · negative marking ${p.negativeMarkPercent}%`
+                        : ' · no negative marking'}
                   </p>
                 ) : (
                   <p className="text-xs text-amber-600 dark:text-amber-500 leading-relaxed">

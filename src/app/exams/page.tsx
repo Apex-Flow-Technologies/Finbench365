@@ -27,7 +27,7 @@ interface CoursePackage {
   description: string;
   mockCount: string;
   notesCount: string;
-  pattern: { durationMinutes: number; maxMarks: number; passPercent: number; negativeMarkPercent: number } | null;
+  pattern: { durationMinutes: number; maxMarks: number; passPercent: number; negativeMarkPercent: number | null } | null;
   levelColor: string;
   badgeBg: string;
   badgeText: string;
@@ -331,8 +331,12 @@ export default function ExamsPage() {
                             ['Duration', `${course.pattern.durationMinutes} min`],
                             ['Questions', String(course.pattern.maxMarks)],
                             ['Pass mark', `${course.pattern.passPercent}%`],
-                            ['Negative marking', course.pattern.negativeMarkPercent > 0
-                              ? `${course.pattern.negativeMarkPercent}%` : 'None'],
+                            // Not stated for the series added from the catalogue, so the
+                            // tile is left out rather than claiming "None".
+                            ...(course.pattern.negativeMarkPercent === null ? [] : [[
+                              'Negative marking',
+                              course.pattern.negativeMarkPercent > 0 ? `${course.pattern.negativeMarkPercent}%` : 'None',
+                            ]]),
                           ].map(([label, value]) => (
                             <div key={label} className="rounded-lg bg-slate-50 dark:bg-[#121419] border border-slate-200 dark:border-[#282C36] px-3 py-2">
                               <div className="text-sm font-bold text-[#111B35] dark:text-white tabular-nums">{value}</div>

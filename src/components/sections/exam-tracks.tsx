@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { IN_SCOPE_PATTERNS, hasOfficialFigures } from '@/constants/examPatterns';
+import { IN_SCOPE_PATTERNS, hasOfficialFigures, type NismExamPattern } from '@/constants/examPatterns';
 import { 
   Layers, 
   CheckCircle2, 
@@ -36,7 +36,14 @@ interface ExamTrack {
  * and pass mark on the landing page cannot drift from the ones the exam engine
  * actually grades against.
  */
-const EXAM_TRACKS: ExamTrack[] = IN_SCOPE_PATTERNS.filter(hasOfficialFigures).slice(0, 3).map((p) => ({
+/** A series is only featured with all four figures stated — never a blank or a guess. */
+function featured(p: NismExamPattern): p is NismExamPattern & {
+  durationMinutes: number; maxMarks: number; passPercent: number; negativeMarkPercent: number;
+} {
+  return hasOfficialFigures(p) && p.negativeMarkPercent !== null;
+}
+
+const EXAM_TRACKS: ExamTrack[] = IN_SCOPE_PATTERNS.filter(featured).slice(0, 3).map((p) => ({
   id: p.series.toLowerCase(),
   badge: `NISM SERIES ${p.series}`,
   title: p.name,

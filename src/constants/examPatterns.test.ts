@@ -92,11 +92,29 @@ describe('NISM catalogue coverage', () => {
     expect(SELECTABLE_PATTERNS[0].series).toBe('I');
   });
 
-  it('never invents figures: a series with none has all four null', () => {
-    for (const s of ['II-A', 'VI', 'IX', 'XVII', 'XXV-B']) {
+  it('uses the catalogue figures and never invents negative marking', () => {
+    // [series, duration, marks, pass%] straight from MyExams365_NISM_Catalogue_with_Exam_Pattern.docx
+    const expected: [string, number, number, number][] = [
+      ['II-A', 120, 100, 50], ['II-B', 120, 100, 50], ['III-A', 120, 100, 60], ['III-C', 120, 100, 60],
+      ['VI', 120, 100, 60], ['VII', 120, 100, 50], ['IX', 120, 100, 60], ['XVI', 120, 100, 60],
+      ['XVII', 120, 100, 60], ['XXI-A', 120, 100, 60], ['XXI-B', 180, 150, 60], ['XXIII', 120, 100, 60],
+      ['XXV-A', 60, 50, 50], ['XXV-B', 60, 50, 50],
+    ];
+    for (const [s, d, m, pc] of expected) {
       const p = findExamPattern(s)!;
-      expect(hasOfficialFigures(p)).toBe(false);
-      expect([p.durationMinutes, p.maxMarks, p.passPercent, p.negativeMarkPercent]).toEqual([null, null, null, null]);
+      expect(hasOfficialFigures(p)).toBe(true);
+      expect([p.durationMinutes, p.maxMarks, p.passPercent]).toEqual([d, m, pc]);
+      // The catalogue does not state negative marking, so it must stay "not stated" —
+      // null, which is not the same as 0 ("no negative marking").
+      expect(p.negativeMarkPercent).toBeNull();
+    }
+  });
+
+  it('passing score is consistent with total marks for every series', () => {
+    for (const p of NISM_EXAM_PATTERNS) {
+      if (!hasOfficialFigures(p)) continue;
+      // pass mark is a whole number of marks, e.g. 60% of 150 = 90
+      expect((p.maxMarks * p.passPercent) / 100 % 1).toBe(0);
     }
   });
 

@@ -17,10 +17,13 @@ export interface NismExamPattern {
   /** Plain-language description of who the exam is for, shown on the storefront. */
   description: string;
   /**
-   * The four figures below are null for a series we list but have no verified
-   * official pattern for. They are never guessed: the storefront prints them to
-   * candidates, and the test editor copies them onto tests. Use
-   * hasOfficialFigures() before reading them.
+   * Duration, marks and pass mark are null for a series we list but have no
+   * verified official pattern for; negativeMarkPercent is null where the source
+   * does not state it (the 14 series added from the Dec 2026 catalogue give
+   * duration, marks and pass score only). Nothing here is guessed: the
+   * storefront prints these to candidates and the test editor copies them onto
+   * tests. Use hasOfficialFigures() before reading duration, marks or pass mark,
+   * and treat a null negativeMarkPercent as "not stated", never as zero.
    */
   durationMinutes: number | null;
   /** 1 mark per question across every series currently in scope. */
@@ -59,20 +62,20 @@ export const NISM_EXAM_PATTERNS: NismExamPattern[] = [
   // does not confirm each exam is currently active; verify with NISM
   // (nism.ac.in/certifications) before publishing mocks. Names are as the
   // catalogue writes them.
-  { series: 'II-A', name: 'RTA — Corporate', description: 'Mock tests for NISM Series II-A: RTA — Corporate.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'II-B', name: 'RTA — Mutual Fund', description: 'Mock tests for NISM Series II-B: RTA — Mutual Fund.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'III-A', name: 'Securities Intermediaries Compliance (Non-Fund)', description: 'Mock tests for NISM Series III-A: Securities Intermediaries Compliance (Non-Fund).', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'III-C', name: 'Securities Intermediaries Compliance (Fund)', description: 'Mock tests for NISM Series III-C: Securities Intermediaries Compliance (Fund).', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'VI', name: 'Depository Operations', description: 'Mock tests for NISM Series VI: Depository Operations.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'VII', name: 'Securities Operations and Risk Management', description: 'Mock tests for NISM Series VII: Securities Operations and Risk Management.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'IX', name: 'Merchant Banking', description: 'Mock tests for NISM Series IX: Merchant Banking.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'XVI', name: 'Commodity Derivatives', description: 'Mock tests for NISM Series XVI: Commodity Derivatives.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'XVII', name: 'Retirement Adviser', description: 'Mock tests for NISM Series XVII: Retirement Adviser.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'XXI-A', name: 'PMS Distributors', description: 'Mock tests for NISM Series XXI-A: PMS Distributors.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'XXI-B', name: 'Portfolio Managers', description: 'Mock tests for NISM Series XXI-B: Portfolio Managers.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'XXIII', name: 'Social Impact Assessors', description: 'Mock tests for NISM Series XXIII: Social Impact Assessors.', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'XXV-A', name: 'Persons Associated with Research Services (Sales and Other Non-Core Services)', description: 'Mock tests for NISM Series XXV-A: Persons Associated with Research Services (Sales and Other Non-Core Services).', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
-  { series: 'XXV-B', name: 'Persons Associated with Investment Advice (Sales and Other Non-Core Services)', description: 'Mock tests for NISM Series XXV-B: Persons Associated with Investment Advice (Sales and Other Non-Core Services).', durationMinutes: null, maxMarks: null, passPercent: null, negativeMarkPercent: null, inScope: false },
+  { series: 'II-A', name: 'RTA — Corporate', description: 'Mock tests for NISM Series II-A: RTA — Corporate.', durationMinutes: 120, maxMarks: 100, passPercent: 50, negativeMarkPercent: null, inScope: false },
+  { series: 'II-B', name: 'RTA — Mutual Fund', description: 'Mock tests for NISM Series II-B: RTA — Mutual Fund.', durationMinutes: 120, maxMarks: 100, passPercent: 50, negativeMarkPercent: null, inScope: false },
+  { series: 'III-A', name: 'Securities Intermediaries Compliance (Non-Fund)', description: 'Mock tests for NISM Series III-A: Securities Intermediaries Compliance (Non-Fund).', durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: null, inScope: false },
+  { series: 'III-C', name: 'Securities Intermediaries Compliance (Fund)', description: 'Mock tests for NISM Series III-C: Securities Intermediaries Compliance (Fund).', durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: null, inScope: false },
+  { series: 'VI', name: 'Depository Operations', description: 'Mock tests for NISM Series VI: Depository Operations.', durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: null, inScope: false },
+  { series: 'VII', name: 'Securities Operations and Risk Management', description: 'Mock tests for NISM Series VII: Securities Operations and Risk Management.', durationMinutes: 120, maxMarks: 100, passPercent: 50, negativeMarkPercent: null, inScope: false },
+  { series: 'IX', name: 'Merchant Banking', description: 'Mock tests for NISM Series IX: Merchant Banking.', durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: null, inScope: false },
+  { series: 'XVI', name: 'Commodity Derivatives', description: 'Mock tests for NISM Series XVI: Commodity Derivatives.', durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: null, inScope: false },
+  { series: 'XVII', name: 'Retirement Adviser', description: 'Mock tests for NISM Series XVII: Retirement Adviser.', durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: null, inScope: false },
+  { series: 'XXI-A', name: 'PMS Distributors', description: 'Mock tests for NISM Series XXI-A: PMS Distributors.', durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: null, inScope: false },
+  { series: 'XXI-B', name: 'Portfolio Managers', description: 'Mock tests for NISM Series XXI-B: Portfolio Managers.', durationMinutes: 180, maxMarks: 150, passPercent: 60, negativeMarkPercent: null, inScope: false },
+  { series: 'XXIII', name: 'Social Impact Assessors', description: 'Mock tests for NISM Series XXIII: Social Impact Assessors.', durationMinutes: 120, maxMarks: 100, passPercent: 60, negativeMarkPercent: null, inScope: false },
+  { series: 'XXV-A', name: 'Persons Associated with Research Services (Sales and Other Non-Core Services)', description: 'Mock tests for NISM Series XXV-A: Persons Associated with Research Services (Sales and Other Non-Core Services).', durationMinutes: 60, maxMarks: 50, passPercent: 50, negativeMarkPercent: null, inScope: false },
+  { series: 'XXV-B', name: 'Persons Associated with Investment Advice (Sales and Other Non-Core Services)', description: 'Mock tests for NISM Series XXV-B: Persons Associated with Investment Advice (Sales and Other Non-Core Services).', durationMinutes: 60, maxMarks: 50, passPercent: 50, negativeMarkPercent: null, inScope: false },
 ];
 
 export function findExamPattern(series: string | undefined | null): NismExamPattern | null {
@@ -115,13 +118,14 @@ export function resolveExamSeries(
  */
 export const IN_SCOPE_PATTERNS = NISM_EXAM_PATTERNS.filter((p) => p.inScope);
 
-/** True when this series has all four verified figures. */
+/**
+ * True when this series has a verified duration, total marks and pass mark.
+ * negativeMarkPercent is separate and may still be null — check it on its own.
+ */
 export function hasOfficialFigures(p: NismExamPattern | null | undefined): p is NismExamPattern & {
-  durationMinutes: number; maxMarks: number; passPercent: number; negativeMarkPercent: number;
+  durationMinutes: number; maxMarks: number; passPercent: number;
 } {
-  return !!p
-    && p.durationMinutes !== null && p.maxMarks !== null
-    && p.passPercent !== null && p.negativeMarkPercent !== null;
+  return !!p && p.durationMinutes !== null && p.maxMarks !== null && p.passPercent !== null;
 }
 
 /** Natural order for the editors' dropdowns — I, II-A … XXV-B — rather than table order. */

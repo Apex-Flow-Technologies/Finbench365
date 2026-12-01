@@ -126,6 +126,7 @@ describe('grading against the real NISM patterns', () => {
   it('V-A passes at 50% with no negative marking', () => {
     const p = findExamPattern('V-A')!;
     if (!hasOfficialFigures(p)) throw new Error('V-A must have official figures');
+    if (p.negativeMarkPercent === null) throw new Error('V-A must state negative marking');
     const config = { marksPerQuestion: 1, negativeMarkPercent: p.negativeMarkPercent, passPercent: p.passPercent };
     expect(p.negativeMarkPercent).toBe(0);
     expect(gradeAttempt(key(p.maxMarks), answers(50, 50), config).passed).toBe(true);
@@ -134,6 +135,7 @@ describe('grading against the real NISM patterns', () => {
   it('XV needs 60 clean marks once 25% negative marking is applied', () => {
     const p = findExamPattern('XV')!;
     if (!hasOfficialFigures(p)) throw new Error('XV must have official figures');
+    if (p.negativeMarkPercent === null) throw new Error('XV must state negative marking');
     const config = { marksPerQuestion: 1, negativeMarkPercent: p.negativeMarkPercent, passPercent: p.passPercent };
     // 68 right / 32 wrong -> 68 - 8 = 60 -> exactly 60%, a pass.
     expect(gradeAttempt(key(100), answers(68, 32), config)).toMatchObject({ score: 60, passed: true });
